@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CatatFood Driver</title>
+  <style>
+    :root {
+      --brand: #ee4d2d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+    .app { width: 100%; max-width: 600px; margin: 0 auto; }
+
+    .header {
+      background: linear-gradient(135deg, #ee4d2d, #f97316);
+      color: #fff;
+      padding: 18px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h1 { margin: 0; font-size: 19px; font-weight: 800; }
+    .header p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
+    .badge-ok {
+      background: rgba(255,255,255,0.22);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav button {
+      border: none;
+      background: none;
+      padding: 12px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    .nav button.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+    .wrap { padding: 14px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hero { background: #0f172a; color: #fff; border: none; }
+    .hero .lbl { font-size: 12px; color: #94a3b8; }
+    .hero .val { font-size: 28px; font-weight: 800; margin: 4px 0 12px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 10px;
+    }
+    .in-txt { color: #6ee7b7; font-weight: 700; font-size: 15px; }
+    .out-txt { color: #fca5a5; font-weight: 700; font-size: 15px; }
+
+    .toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .t-btn {
+      padding: 11px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .t-btn.on-in { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .t-btn.on-out { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+
+    label { display: block; font-size: 12px; font-weight: 700; margin: 10px 0 4px; color: #334155; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--brand); }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sec {
+      padding: 8px 12px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-del {
+      padding: 6px 10px;
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tx-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-title { font-weight: 700; font-size: 14px; }
+    .tx-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tx-right { text-align: right; flex-shrink: 0; }
+    .amt-in { color: var(--green); font-weight: 800; font-size: 14px; }
+    .amt-out { color: var(--red); font-weight: 800; font-size: 14px; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 20px 0; }
+    .row-btns { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; display: none; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>CatatFood Driver</h1>
+        <p>Tersambung ke Google Sheets</p>
+      </div>
+      <div class="badge-ok" id="sync-status">Memuat...</div>
+    </div>
+
+    <div class="nav">
+      <button type="button" class="active" onclick="openTab('beranda', this)">Beranda</button>
+      <button type="button" onclick="openTab('catat', this)">+ Catat</button>
+      <button type="button" onclick="openTab('riwayat', this)">Riwayat</button>
+    </div>
+
+    <div class="wrap">
+      <!-- BERANDA -->
+      <div id="tab-beranda" class="tab active">
+        <div class="card hero">
+          <div class="lbl">Laba Bersih (Semua Waktu)</div>
+          <div class="val" id="sum-net">Rp 0</div>
+          <div class="hero-grid">
+            <div>
+              <div class="lbl">Total Pemasukan</div>
+              <div class="in-txt" id="sum-in">Rp 0</div>
+            </div>
+            <div>
+              <div class="lbl">Total Pengeluaran</div>
+              <div class="out-txt" id="sum-out">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:14px;">Transaksi Terbaru</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-sec" onclick="loadFromSheets()">Refresh</button>
+              <button type="button" class="btn-sec" onclick="exportCSV()">Export CSV</button>
+            </div>
+          </div>
+          <div id="recent-list"></div>
+        </div>
+      </div>
+
+      <!-- CATAT / EDIT -->
+      <div id="tab-catat" class="tab">
+        <div class="card">
+          <form id="tx-form">
+            <div class="toggle">
+              <button type="button" id="btn-in" class="t-btn on-in" onclick="setJenis('pemasukan')">+ Pemasukan</button>
+              <button type="button" id="btn-out" class="t-btn" onclick="setJenis('pengeluaran')">- Pengeluaran</button>
+            </div>
+
+            <label>Tanggal</label>
+            <input type="date" id="f-date" required>
+
+            <label>Kategori</label>
+            <select id="f-cat"></select>
+
+            <label>Nominal (Rp)</label>
+            <input type="number" id="f-nom" placeholder="Contoh: 25000" min="1" required>
+
+            <label>Catatan (opsional)</label>
+            <input type="text" id="f-note" placeholder="Misal: Pertalite 2L, orderan siang">
+
+            <button type="submit" id="btn-save" class="btn-primary">Simpan ke Google Sheets</button>
+            <button type="button" id="btn-cancel" class="btn-sec" style="width:100%;margin-top:8px;display:none;" onclick="batalEdit()">Batal Edit</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- RIWAYAT -->
+      <div id="tab-riwayat" class="tab">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:14px;">Semua Riwayat</strong>
+            <button type="button" class="btn-del" onclick="hapusSemua()">Hapus Semua</button>
+          </div>
+          <div id="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw7kcfcaZXtOcDlocPJWlzXbm9V3dA6uARDBvCdCgUkH33835fNdXgPjEkGQwSuhlFp/exec';
+    const CATS = {
+      pemasukan: ['Order / Ongkir', 'Tip Customer', 'Insentif / Bonus', 'Lainnya'],
+      pengeluaran: ['Bensin', 'Parkir', 'Makan / Minum', 'Kuota / Pulsa', 'Servis / Oli', 'Lainnya']
+    };
+
+    let data = [];
+    let jenis = 'pemasukan';
+    let editId = null;
+
+    const today = () => new Date().toISOString().slice(0, 10);
+    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    function setStatus(txt) {
+      document.getElementById('sync-status').textContent = txt;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 2200);
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function setJenis(j) {
+      jenis = j;
+      document.getElementById('btn-in').className = 't-btn' + (j === 'pemasukan' ? ' on-in' : '');
+      document.getElementById('btn-out').className = 't-btn' + (j === 'pengeluaran' ? ' on-out' : '');
+      const sel = document.getElementById('f-cat');
+      sel.innerHTML = CATS[j].map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    async function loadFromSheets() {
+      setStatus('Sinkron...');
+      try {
+        const res = await fetch(API_URL);
+        const json = await res.json();
+        if (json.status === 'ok' && Array.isArray(json.data)) {
+          data = json.data.map(t => ({
+            ...t,
+            tanggal: String(t.tanggal).slice(0, 10),
+            nominal: Number(t.nominal) || 0
+          }));
+          data.sort((a, b) => a.tanggal < b.tanggal ? 1 : -1);
+          render();
+          setStatus('Tersambung');
+        }
+      } catch (err) {
+        setStatus('Offline / Gagal');
+        toast('Gagal mengambil data dari Sheets');
+      }
+    }
+
+    async function sendPost(payload) {
+      setStatus('Menyimpan...');
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      setStatus('Tersambung');
+    }
+
+    function render() {
+      let sumIn = 0, sumOut = 0;
+      data.forEach(t => {
+        if (t.jenis === 'pemasukan') sumIn += t.nominal;
+        else sumOut += t.nominal;
+      });
+      document.getElementById('sum-in').textContent = rp(sumIn);
+      document.getElementById('sum-out').textContent = rp(sumOut);
+      document.getElementById('sum-net').textContent = (sumIn - sumOut < 0 ? '-' : '') + rp(Math.abs(sumIn - sumOut));
+
+      const makeHtml = (list) => list.length ? list.map(t => `
+        <div class="tx-row">
+          <div>
+            <div class="tx-title">${t.kategori}</div>
+            <div class="tx-sub">${t.tanggal}${t.catatan ? ' • ' + t.catatan : ''}</div>
+          </div>
+          <div class="tx-right">
+            <div class="${t.jenis === 'pemasukan' ? 'amt-in' : 'amt-out'}">
+              ${t.jenis === 'pemasukan' ? '+' : '-'}${rp(t.nominal)}
+            </div>
+            <div class="row-btns">
+              <button type="button" class="btn-sec" onclick="mulaiEdit('${t.id}')">Edit</button>
+              <button type="button" class="btn-del" onclick="hapus('${t.id}')">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">Belum ada catatan transaksi.</div>';
+
+      document.getElementById('recent-list').innerHTML = makeHtml(data.slice(0, 5));
+      document.getElementById('history-list').innerHTML = makeHtml(data);
+    }
+
+    document.getElementById('tx-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save');
+      btn.disabled = true;
+
+      const obj = {
+        id: editId || String(Date.now()),
+        tanggal: document.getElementById('f-date').value || today(),
+        jenis: jenis,
+        kategori: document.getElementById('f-cat').value,
+        nominal: Number(document.getElementById('f-nom').value),
+        order: 0,
+        metode: 'Tunai',
+        catatan: document.getElementById('f-note').value.trim()
+      };
+
+      try {
+        if (editId) {
+          const i = data.findIndex(x => x.id === editId);
+          if (i !== -1) data[i] = obj;
+          await sendPost({ action: 'edit', item: obj });
+          toast('Perubahan tersimpan ke Sheets');
+          batalEdit();
+        } else {
+          data.unshift(obj);
+          await sendPost({ action: 'add', item: obj });
+          document.getElementById('f-nom').value = '';
+          document.getElementById('f-note').value = '';
+          toast('Berhasil disimpan ke Sheets');
+        }
+        data.sort((a, b) => a.tanggal < b.tanggal ? 1 : -1);
+        render();
+      } catch (err) {
+        toast('Gagal menyimpan, cek koneksi');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function mulaiEdit(id) {
+      const t = data.find(x => x.id === id);
+      if (!t) return;
+      editId = t.id;
+      setJenis(t.jenis);
+      document.getElementById('f-date').value = t.tanggal;
+      document.getElementById('f-cat').value = t.kategori;
+      document.getElementById('f-nom').value = t.nominal;
+      document.getElementById('f-note').value = t.catatan || '';
+      document.getElementById('btn-save').textContent = 'Simpan Perubahan';
+      document.getElementById('btn-cancel').style.display = 'block';
+      openTab('catat', document.querySelectorAll('.nav button')[1]);
+    }
+
+    function batalEdit() {
+      editId = null;
+      document.getElementById('tx-form').reset();
+      document.getElementById('f-date').value = today();
+      setJenis('pemasukan');
+      document.getElementById('btn-save').textContent = 'Simpan ke Google Sheets';
+      document.getElementById('btn-cancel').style.display = 'none';
+    }
+
+    async function hapus(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      data = data.filter(x => x.id !== id);
+      render();
+      await sendPost({ action: 'delete', id: id });
+      toast('Transaksi dihapus');
+    }
+
+    async function hapusSemua() {
+      if (!data.length) return;
+      if (!confirm('Hapus semua catatan di Google Sheets?')) return;
+      data = [];
+      render();
+      await sendPost({ action: 'clear' });
+      toast('Semua data dihapus');
+    }
+
+    function exportCSV() {
+      if (!data.length) return toast('Belum ada data');
+      const rows = [['Tanggal', 'Jenis', 'Kategori', 'Nominal', 'Catatan']];
+      data.forEach(t => rows.push([t.tanggal, t.jenis, t.kategori, t.nominal, t.catatan]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'catatfood-' + today() + '.csv';
+      a.click();
+    }
+
+    document.getElementById('f-date').value = today();
+    setJenis('pemasukan');
+    loadFromSheets();
+  </script>
+</body>
+</html>
